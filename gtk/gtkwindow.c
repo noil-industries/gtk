@@ -126,6 +126,10 @@
  *
  * # CSS nodes
  *
+ * NOIL-OS windows carry the `.liquid-glass` CSS class. The built-in theme
+ * uses this root class for window surfaces and their descendant controls.
+ *
+ *
  * |[<!-- language="plain" -->
  * window.background
  * ├── decoration
@@ -1735,6 +1739,14 @@ gtk_window_init (GtkWindow *window)
 
   if (priv->screen)
     {
+      /* Select an alpha-capable default before applications choose their own visual. */
+      if (gdk_screen_is_composited (priv->screen))
+        {
+          GdkVisual *visual = gdk_screen_get_rgba_visual (priv->screen);
+          if (visual != NULL)
+            gtk_widget_set_visual (widget, visual);
+        }
+
       g_signal_connect (priv->screen, "composited-changed",
                         G_CALLBACK (gtk_window_on_composited_changed), window);
 
@@ -1754,6 +1766,7 @@ gtk_window_init (GtkWindow *window)
   g_object_unref (priv->decoration_node);
 
   gtk_css_node_add_class (widget_node, g_quark_from_static_string (GTK_STYLE_CLASS_BACKGROUND));
+  gtk_css_node_add_class (widget_node, g_quark_from_static_string ("liquid-glass"));
 
   priv->scale = gtk_widget_get_scale_factor (widget);
 

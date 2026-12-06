@@ -1,0 +1,36 @@
+/* The toolkit attaches the root class before the window is realized. */
+window.liquid-glass, dialog.liquid-glass, messagedialog.liquid-glass {
+  color: @liquid_ink;
+  background: linear-gradient(124deg,@liquid_top,@liquid_base 52%,@liquid_top);
+}
+.liquid-glass toolbar {
+  color: @liquid_ink;
+  background-color: @liquid_control;
+  background-image:
+    linear-gradient(174deg,rgba(252,245,255,.23),rgba(255,255,255,.03) 35%,transparent 52%),
+    linear-gradient(116deg,@liquid_accent,@liquid_control 43%,@liquid_top);
+  border: 0; box-shadow: inset 0 1px rgba(255,245,255,.32), inset 0 -1px rgba(154,125,179,.35);
+}
+.liquid-glass button:not(.titlebutton) {
+  color: @liquid_ink; background: linear-gradient(154deg,@liquid_control,@liquid_base);
+  border: 1px solid alpha(@liquid_ink,.36); border-radius: 10px;
+  box-shadow: inset 0 1px rgba(235,217,255,.18);
+}
+.liquid-glass button:not(.titlebutton):hover { background: linear-gradient(153deg,@liquid_accent,@liquid_control); }
+.liquid-glass button:not(.titlebutton):active, .liquid-glass button:not(.titlebutton):checked {
+  color: @liquid_ink; background: @liquid_accent;
+  box-shadow: inset 0 1px 3px rgba(35,18,57,.35), inset 0 -1px rgba(240,218,255,.35);
+}
+.liquid-glass button:not(.titlebutton):disabled { color: alpha(@liquid_ink,.63); }
+.liquid-glass entry, .liquid-glass spinbutton {
+  color: @liquid_ink; background: @liquid_base;
+  border: 1px solid alpha(@liquid_ink,.47); border-radius: 9px;
+}
+.liquid-glass button:not(.titlebutton):focus, .liquid-glass entry:focus, .liquid-glass scale:focus {
+  outline: 2px solid @liquid_focus; outline-offset: -2px;
+}
+
+/* Reading and editing surfaces have a stable contrast over busy windows. */
+.liquid-glass textview text, .liquid-glass entry, .liquid-glass spinbutton {
+  color: @liquid_ink; background-color: @liquid_reading;
+}

@@ -1,0 +1,10 @@
+@define-color liquid_reading #f8f4fd;
+@define-color liquid_top rgba(245,235,255,.96);
+@define-color liquid_base rgba(216,207,235,.96);
+@define-color liquid_ink #241833;
+@define-color liquid_control #f2eafa;
+@define-color liquid_accent #dcc8ed;
+@define-color liquid_focus #394ba5;
+@define-color liquid_muted #45334f;
+@import url("resource:///org/gtk/libgtk/theme/NoilGlass/surface.css");
+@import url("resource:///org/gtk/libgtk/theme/NoilGlass/controls.css");
