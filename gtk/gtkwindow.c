@@ -152,6 +152,10 @@
  *
  * # CSS nodes
  *
+ * NOIL-OS windows carry the `.liquid-glass` CSS class. The built-in theme
+ * uses this root class for window surfaces and their descendant controls.
+ *
+ *
  * ```
  * window.background [.csd / .solid-csd / .ssd] [.maximized / .fullscreen / .tiled]
  * ├── <child>
@@ -1859,6 +1863,7 @@ gtk_window_init (GtkWindow *window)
 #endif
 
   gtk_widget_add_css_class (widget, "background");
+  gtk_widget_add_css_class (widget, "liquid-glass");
 
   target = gtk_drop_target_async_new (gdk_content_formats_new ((const char*[1]) { "application/x-rootwindow-drop" }, 1),
                                       GDK_ACTION_MOVE);
