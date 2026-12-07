@@ -152,9 +152,8 @@
  *
  * # CSS nodes
  *
- * NOIL-OS windows carry the `.liquid-glass` CSS class. The built-in theme
- * uses this root class for window surfaces and their descendant controls.
- *
+ * NOIL-OS windows carry the `.liquid-glass` class used by the native
+ * UIGvass defaults for window surfaces and controls.
  *
  * ```
  * window.background [.csd / .solid-csd / .ssd] [.maximized / .fullscreen / .tiled]

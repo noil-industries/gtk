@@ -18,6 +18,7 @@
 #include "config.h"
 
 #include "gtkcssproviderprivate.h"
+#include "gtkuigvassprivate.h"
 
 #include <gtk/css/gtkcss.h>
 #include "gtk/css/gtkcsstokenizerprivate.h"
@@ -447,7 +448,7 @@ gtk_css_ruleset_add (GtkCssRuleset       *ruleset,
     }
 
   ruleset->styles[i].value = value;
-  if (gtk_keep_css_sections)
+  if (gtk_keep_css_sections && section != NULL)
     ruleset->styles[i].section = gtk_css_section_ref (section);
   else
     ruleset->styles[i].section = NULL;
@@ -1259,6 +1260,34 @@ parse_selector_list (GtkCssScanner   *scanner,
   while (gtk_css_parser_try_token (scanner->parser, GTK_CSS_TOKEN_COMMA));
 }
 
+/* Compile node selectors into the same tree as the toolkit defaults. Only
+ * selectors go through the parser. The property values are constructed in C.
+ */
+void
+gtk_css_provider_add_native_rule (GtkCssProvider *provider,
+                                  const char     *selector_text,
+                                  GtkUIGvassRule *native)
+{
+  GtkCssRuleset ruleset = { 0 };
+  GtkCssSelectors selectors;
+  GBytes *bytes = g_bytes_new_static (selector_text, strlen (selector_text));
+  GtkCssScanner *scanner = gtk_css_scanner_new (provider, NULL, NULL, bytes);
+
+  gtk_css_selectors_init (&selectors);
+  parse_selector_list (scanner, &selectors);
+  for (guint id = 0; id < GTK_CSS_PROPERTY_N_PROPERTIES; id++)
+    {
+      if (native->values[id])
+        gtk_css_ruleset_add (&ruleset, _gtk_css_style_property_lookup_by_id (id),
+                             g_steal_pointer (&native->values[id]), NULL);
+    }
+  css_provider_commit (provider, &selectors, &ruleset);
+  gtk_css_ruleset_clear (&ruleset);
+  gtk_css_selectors_clear (&selectors);
+  gtk_css_scanner_destroy (scanner);
+  g_bytes_unref (bytes);
+}
+
 static void
 parse_declaration (GtkCssScanner *scanner,
                    GtkCssRuleset *ruleset)
@@ -1623,6 +1652,21 @@ gtk_css_provider_load_internal (GtkCssProvider *self,
                                   bytes);
 
   parse_stylesheet (scanner);
+
+  /* Add toolkit defaults at the same cascade position for direct loads
+   * and imports, including desktop themes which extend the default. */
+  if (file && g_file_has_uri_scheme (file, "resource") &&
+      priv->prefers_contrast != GTK_INTERFACE_CONTRAST_MORE &&
+      gtk_css_scanner_should_commit (scanner))
+    {
+      char *uri = g_file_get_uri (file);
+
+      if (strcmp (uri, "resource:///org/gtk/libgtk/theme/Default/Default-light.css") == 0)
+        gtk_uigvass_install (self, FALSE);
+      else if (strcmp (uri, "resource:///org/gtk/libgtk/theme/Default/Default-dark.css") == 0)
+        gtk_uigvass_install (self, TRUE);
+      g_free (uri);
+    }
 
   gtk_css_scanner_destroy (scanner);
 

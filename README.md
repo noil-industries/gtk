@@ -1,3 +1,11 @@
+# NOIL GTK 4
+
+This branch builds NOIL-OS’s GTK 4 library from GTK 4.24.2. Its **UIGvass** appearance is implemented in C in [gtkuigvass.c](gtk/gtkuigvass.c). GTK constructs gradients, highlights, borders, and focus indicators as toolkit style values. Buttons, entries, notebook tabs, scales, check buttons, and switches use the normal GTK state and rendering machinery.
+
+The built-in light and dark styles activate UIGvass for windows carrying the toolkit’s `liquid-glass` class. High Contrast uses GTK’s dedicated variants. Applications and users can override the defaults through GTK’s usual style-provider priorities. NOIL-OS applications receive these defaults when they use the system GTK 4 library.
+
+Check out branch `noil-gtk4` to build this version using the upstream build instructions below. The companion GTK 3 library is on [noil-gtk3](https://github.com/noil-industries/gtk/tree/noil-gtk3).
+
 GTK — The GTK toolkit
 =====================
 

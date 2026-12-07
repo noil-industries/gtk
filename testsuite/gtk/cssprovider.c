@@ -154,6 +154,52 @@ test_update_media_features_after_style_sheet_is_loaded (void)
   g_free (rendered_css);
 }
 
+static void
+assert_uigvass_button_color (const char *hex)
+{
+  GtkWidget *window = gtk_window_new ();
+  GtkWidget *button = gtk_button_new ();
+  GdkRGBA actual, expected;
+
+  gtk_window_set_child (GTK_WINDOW (window), button);
+  gtk_widget_get_color (button, &actual);
+  gdk_rgba_parse (&expected, hex);
+  g_assert_true (gdk_rgba_equal (&actual, &expected));
+  gtk_window_destroy (GTK_WINDOW (window));
+}
+
+static void
+test_uigvass_palette (void)
+{
+  GtkCssProvider *provider = gtk_css_provider_new ();
+  GtkCssProvider *override = gtk_css_provider_new ();
+  GdkDisplay *display = gdk_display_get_default ();
+  char *rules;
+
+  gtk_css_provider_load_from_resource (provider, "/org/gtk/libgtk/theme/Default/gtk.css");
+  gtk_style_context_add_provider_for_display (display, GTK_STYLE_PROVIDER (provider),
+                                              GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
+  assert_uigvass_button_color ("#241833");
+
+  g_object_set (provider, "prefers-color-scheme", GTK_INTERFACE_COLOR_SCHEME_DARK, NULL);
+  assert_uigvass_button_color ("#faf5ff");
+
+  gtk_css_provider_load_from_string (override, "button { color: lime; }");
+  gtk_style_context_add_provider_for_display (display, GTK_STYLE_PROVIDER (override),
+                                              GTK_STYLE_PROVIDER_PRIORITY_USER + 1);
+  assert_uigvass_button_color ("lime");
+
+  g_object_set (provider, "prefers-contrast", GTK_INTERFACE_CONTRAST_MORE, NULL);
+  rules = gtk_css_provider_to_string (provider);
+  g_assert_null (strstr (rules, ".liquid-glass"));
+  g_free (rules);
+
+  gtk_style_context_remove_provider_for_display (display, GTK_STYLE_PROVIDER (override));
+  gtk_style_context_remove_provider_for_display (display, GTK_STYLE_PROVIDER (provider));
+  g_object_unref (override);
+  g_object_unref (provider);
+}
+
 int
 main (int argc, char *argv[])
 {
@@ -167,6 +213,8 @@ main (int argc, char *argv[])
   g_test_add_func ("/cssprovider/load-with-negating-media-query", test_load_with_negating_media_query);
   g_test_add_func ("/cssprovider/load-with-and-media-query", test_load_with_and_media_query);
   g_test_add_func ("/cssprovider/update-media-features-after-style-sheet-is-loaded", test_update_media_features_after_style_sheet_is_loaded);
+
+  g_test_add_func ("/cssprovider/uigvass-palette", test_uigvass_palette);
 
   return g_test_run ();
 }

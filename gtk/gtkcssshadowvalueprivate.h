@@ -33,6 +33,8 @@
 
 G_BEGIN_DECLS
 
+GtkCssValue *   gtk_css_shadow_value_new_inset        (const GskShadow          *shadows,
+                                                       guint                     n_shadows);
 GtkCssValue *   gtk_css_shadow_value_new_none         (void);
 GtkCssValue *   gtk_css_shadow_value_new_filter       (const GtkCssValue        *other);
 

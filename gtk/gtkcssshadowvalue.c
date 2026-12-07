@@ -363,6 +363,25 @@ gtk_css_shadow_value_new (ShadowValue *shadows,
 }
 
 GtkCssValue *
+gtk_css_shadow_value_new_inset (const GskShadow *shadows,
+                                guint            n_shadows)
+{
+  ShadowValue *values = g_newa (ShadowValue, n_shadows);
+
+  for (guint i = 0; i < n_shadows; i++)
+    values[i] = (ShadowValue) {
+      .inset = TRUE,
+      .hoffset = gtk_css_number_value_new (shadows[i].dx, GTK_CSS_PX),
+      .voffset = gtk_css_number_value_new (shadows[i].dy, GTK_CSS_PX),
+      .radius = gtk_css_number_value_new (shadows[i].radius, GTK_CSS_PX),
+      .spread = gtk_css_number_value_new (0, GTK_CSS_PX),
+      .color = gtk_css_color_value_new_from_rgba (&shadows[i].color)
+    };
+
+  return gtk_css_shadow_value_new (values, n_shadows, FALSE);
+}
+
+GtkCssValue *
 gtk_css_shadow_value_new_filter (const GtkCssValue *other)
 {
   ShadowValue value;
