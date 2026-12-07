@@ -46,13 +46,6 @@ struct _GtkCssValue {
   GtkCssValue *color;
 };
 
-static GtkCssValue *    gtk_css_shadow_value_new (GtkCssValue *hoffset,
-                                                  GtkCssValue *voffset,
-                                                  GtkCssValue *radius,
-                                                  GtkCssValue *spread,
-                                                  gboolean     inset,
-                                                  GtkCssValue *color);
-
 static void
 gtk_css_value_shadow_free (GtkCssValue *shadow)
 {
@@ -95,7 +88,7 @@ gtk_css_value_shadow_compute (GtkCssValue             *shadow,
       return _gtk_css_value_ref (shadow);
     }
 
-  return gtk_css_shadow_value_new (hoffset, voffset, radius, spread, shadow->inset, color);
+  return _gtk_css_shadow_value_new (hoffset, voffset, radius, spread, shadow->inset, color);
 }
 
 static gboolean
@@ -119,7 +112,7 @@ gtk_css_value_shadow_transition (GtkCssValue *start,
   if (start->inset != end->inset)
     return NULL;
 
-  return gtk_css_shadow_value_new (_gtk_css_value_transition (start->hoffset, end->hoffset, property_id, progress),
+  return _gtk_css_shadow_value_new (_gtk_css_value_transition (start->hoffset, end->hoffset, property_id, progress),
                                    _gtk_css_value_transition (start->voffset, end->voffset, property_id, progress),
                                    _gtk_css_value_transition (start->radius, end->radius, property_id, progress),
                                    _gtk_css_value_transition (start->spread, end->spread, property_id, progress),
@@ -163,8 +156,8 @@ static const GtkCssValueClass GTK_CSS_VALUE_SHADOW = {
   gtk_css_value_shadow_print
 };
 
-static GtkCssValue *
-gtk_css_shadow_value_new (GtkCssValue *hoffset,
+GtkCssValue *
+_gtk_css_shadow_value_new (GtkCssValue *hoffset,
                           GtkCssValue *voffset,
                           GtkCssValue *radius,
                           GtkCssValue *spread,
@@ -192,7 +185,7 @@ _gtk_css_shadow_value_new_for_transition (GtkCssValue *target)
 
   g_return_val_if_fail (target->class == &GTK_CSS_VALUE_SHADOW, NULL);
 
-  return gtk_css_shadow_value_new (_gtk_css_number_value_new (0, GTK_CSS_PX),
+  return _gtk_css_shadow_value_new (_gtk_css_number_value_new (0, GTK_CSS_PX),
                                    _gtk_css_number_value_new (0, GTK_CSS_PX),
                                    _gtk_css_number_value_new (0, GTK_CSS_PX),
                                    _gtk_css_number_value_new (0, GTK_CSS_PX),
@@ -297,7 +290,7 @@ _gtk_css_shadow_value_parse (GtkCssParser *parser,
   if (values[COLOR] == NULL)
     values[COLOR] = _gtk_css_color_value_new_current_color ();
 
-  return gtk_css_shadow_value_new (values[HOFFSET], values[VOFFSET],
+  return _gtk_css_shadow_value_new (values[HOFFSET], values[VOFFSET],
                                    values[RADIUS], values[SPREAD],
                                    inset, values[COLOR]);
 

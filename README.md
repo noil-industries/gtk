@@ -1,3 +1,7 @@
+# NOIL GTK 3
+
+NOIL-OS builds this branch from GTK 3.24.51. [UIGvass](gtk/gtkuigvass.c) constructs the default light and dark window and control styles in C. GTK uses its normal style machinery for geometry, widget states, and rendering. Windows carry the `liquid-glass` class. GTK uses its dedicated High Contrast variants and honors application style overrides. The companion GTK 4 library is on [noil-gtk4](https://github.com/noil-industries/gtk/tree/noil-gtk4).
+
 General Information
 ===================
 

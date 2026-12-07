@@ -30,6 +30,16 @@
 
 G_BEGIN_DECLS
 
+typedef struct {
+  GdkRGBA color;
+  double dx, dy, radius, spread;
+  gboolean inset;
+} GtkUIGvassShadow;
+
+GtkCssValue * gtk_css_shadows_value_new_for_uigvass (const GtkUIGvassShadow *shadows,
+                                                     guint                   n);
+
+
 GtkCssValue *   _gtk_css_shadows_value_new_none       (void);
 GtkCssValue *   _gtk_css_shadows_value_parse          (GtkCssParser             *parser,
                                                        gboolean                  box_shadow_mode);

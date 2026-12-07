@@ -24,6 +24,7 @@
 #include <cairo-gobject.h>
 
 #include "gtkcssproviderprivate.h"
+#include "gtkuigvassprivate.h"
 
 #include "gtkbitmaskprivate.h"
 #include "gtkcssarrayvalueprivate.h"
@@ -396,7 +397,7 @@ gtk_css_ruleset_add (GtkCssRuleset       *ruleset,
     }
 
   ruleset->styles[i].value = value;
-  if (gtk_keep_css_sections)
+  if (gtk_keep_css_sections && section != NULL)
     ruleset->styles[i].section = gtk_css_section_ref (section);
   else
     ruleset->styles[i].section = NULL;
@@ -1345,6 +1346,26 @@ parse_selector_list (GtkCssScanner *scanner)
   return selectors;
 }
 
+void
+gtk_css_provider_add_native_rule (GtkCssProvider *provider,
+                                  const char     *selector_text,
+                                  GtkUIGvassRule *native)
+{
+  GtkCssRuleset ruleset = { 0 };
+  GtkCssScanner *scanner = gtk_css_scanner_new (provider, NULL, NULL, NULL, selector_text);
+  GSList *selectors = parse_selector_list (scanner);
+
+  for (guint id = 0; id < GTK_CSS_PROPERTY_N_PROPERTIES; id++)
+    {
+      if (native->values[id])
+        gtk_css_ruleset_add (&ruleset, _gtk_css_style_property_lookup_by_id (id),
+                             g_steal_pointer (&native->values[id]), NULL);
+    }
+  css_provider_commit (provider, selectors, &ruleset);
+  gtk_css_ruleset_clear (&ruleset);
+  gtk_css_scanner_destroy (scanner);
+}
+
 static gboolean
 name_is_style_property (const char *name)
 {
@@ -1785,6 +1806,16 @@ gtk_css_provider_load_internal (GtkCssProvider *css_provider,
                                      text);
 
       parse_stylesheet (scanner);
+
+      if (file && g_file_has_uri_scheme (file, "resource"))
+        {
+          char *uri = g_file_get_uri (file);
+          if (strcmp (uri, "resource:///org/gtk/libgtk/theme/Adwaita/gtk-contained.css") == 0)
+            gtk_uigvass_install (css_provider, FALSE);
+          else if (strcmp (uri, "resource:///org/gtk/libgtk/theme/Adwaita/gtk-contained-dark.css") == 0)
+            gtk_uigvass_install (css_provider, TRUE);
+          g_free (uri);
+        }
 
       gtk_css_scanner_destroy (scanner);
 

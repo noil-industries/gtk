@@ -141,6 +141,7 @@ gtk_sources = files(
   'gtkcsspathnode.c',
   'gtkcsspositionvalue.c',
   'gtkcssprovider.c',
+  'gtkuigvass.c',
   'gtkcssrepeatvalue.c',
   'gtkcssrgbavalue.c',
   'gtkcsssection.c',

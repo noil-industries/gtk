@@ -17,10 +17,6 @@ def get_files(subdir,extension):
   return sorted(filter(lambda x: x.endswith((extension)), os.listdir(os.path.join(srcdir,subdir))))
 
 xml += '''
-    <file>theme/NoilGlass/light.css</file>
-    <file>theme/NoilGlass/dark.css</file>
-    <file>theme/NoilGlass/surface.css</file>
-    <file>theme/NoilGlass/controls.css</file>
     <file>theme/Adwaita/gtk.css</file>
     <file>theme/Adwaita/gtk-dark.css</file>
     <file>theme/Adwaita/gtk-contained.css</file>
